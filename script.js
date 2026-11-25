@@ -1,0 +1,351 @@
+var fundoTela;
+var imgBigy;
+var imgSmol;
+var imgTresda;
+var imgRay;
+var imgSpeed;
+
+var player;
+var enemies = [];
+
+var ammunition = [];
+var badguysBullets = [];
+
+// Munição do jogador
+var ammunitionCount = 4;
+var maxAmmo = 4;
+
+var lastShot = -3000;
+var reloadTime = 2000;
+
+var lives = 1;
+var gameOver = false;
+
+var damageEffect = false;
+var damageEffectStart = 0;
+var score = 0;
+var abates = 0;
+
+let tempo = 0;
+let tempoInicio = 0;
+
+// CARREGAMENTO E CONFIGURAÇÃO
+
+async function setup() {
+  tempoInicio = millis();
+  createCanvas(600, 700);
+
+  fundoTela = await loadImage('assets/back.jpg');
+  imgBigy = await loadImage('assets/bigy.png');
+  imgSmol = await loadImage('assets/smol.png');
+  imgTresda = await loadImage('assets/tresda.png');
+  imgRay = await loadImage('assets/ray.png');
+  imgSpeed = await loadImage('assets/speed.png');
+
+  player = new Nave(300, 650, 'red');
+
+  enemies = [];
+  ammunition = [];
+  badguysBullets = [];
+
+  //BIGY
+  let x = random(10, 40);
+
+  for (let i = 0; i < 4; i++) {
+    enemies.push(new Bigy(x, 350));
+    x += random(150, 250);
+  }
+
+  //SMOL
+  x = random(10, 70);
+
+  for (let i = 0; i < 6; i++) {
+    enemies.push(new Smol(x, 300));
+    x += random(75, 130);
+  }
+
+  //TRESDA
+  x = random(10, 30);
+  y = 230;
+  for (let i = 0; i < 6; i++) {
+    enemies.push(new Tresda(x, y));
+    x += random(75, 130);
+    y = 230 + random(0, 20);
+  }
+
+  //RAY
+  x = random(10, 30);
+  y = 160;
+  for (let i = 0; i < 6; i++) {
+    enemies.push(new Ray(x, y));
+    x += random(75, 130);
+    y = 160 + random(0, 20);
+  }
+
+  //SPEED
+  x = random(10, 30);
+
+  for (let i = 0; i < 6; i++) {
+    enemies.push(new Speed(x, 90));
+    x += random(75, 130);
+  }
+}
+
+// DESENHO DO JOGO
+
+function draw() {
+  background(fundoTela);
+
+  if (gameOver) {
+    fill(255, 0, 0, 80);
+    rect(0, 0, width, height);
+    fill('red');
+    textSize(50);
+    textAlign(CENTER, CENTER);
+
+    text('GAME OVER', width / 2, height / 2);
+
+    textSize(20);
+    fill('white');
+    text('Você perdeu todas as vidas!', width / 2, height / 2 + 50);
+
+    return;
+  }
+
+  tempo = int((millis() - tempoInicio) / 1000);
+  if (abates == 28) {
+    fill(0, 0, 0, 150);
+    rect(0, 0, width, height);
+    fill('#0094f0');
+    textSize(50);
+    textAlign(CENTER, CENTER);
+
+    text('Você venceu', width / 2, height / 2);
+
+    textSize(20);
+    fill('white');
+    text('Pontuação: ' + score, width / 2, height / 2 + 50);
+    return;
+  }
+
+  fill('white');
+  textSize(30);
+  textAlign(RIGHT);
+  text(tempo + ' ◷', 580, 42);
+  text(score + ' ✦︎', 580, 72);
+  textAlign(LEFT);
+
+  text('❤︎'.repeat(lives), 20, 42);
+  textSize(66);
+  if (ammunitionCount > 0) {
+    text('⁍'.repeat(ammunitionCount), 20, 82);
+  } else {
+    textSize(20);
+    text('Recarregando...', 20, 67);
+  }
+
+  // Jogador
+  player.show();
+
+  // Inimigos
+  drawEnemies();
+  updateEnemyShooting();
+
+  // Controles
+  gameControls();
+
+  // Tiros do jogador
+  drawBullets();
+  collision();
+  removeBullets();
+
+  // Recarga do jogador
+  reloadWeapon();
+
+  // Tiros do inimigo
+  drawBadGuysBullets();
+  playerCollision();
+  drawDamageEffect();
+  removeBadGuysBullets();
+}
+
+// CONTROLES DO JOGADOR
+
+function keyPressed() {
+  if (keyCode === 32) {
+    if (ammunitionCount > 0) {
+      let b = new Bullet(player.xNave + 10, player.yNave, 0, -1, 'white');
+
+      ammunition.push(b);
+
+      ammunitionCount--;
+
+      if (ammunitionCount === 0) {
+        lastShot = millis();
+      }
+    }
+  }
+  if (keyCode === 82) {
+    gameOver = false;
+    score = 0;
+    ammunitionCount = 4;
+    lives = 3;
+    abates = 0;
+    setup();
+  }
+}
+
+function gameControls() {
+  if (keyIsDown(RIGHT_ARROW) && player.xNave < 580) {
+    player.xNave += 3;
+  }
+
+  if (keyIsDown(LEFT_ARROW) && player.xNave > 0) {
+    player.xNave -= 3;
+  }
+}
+
+// TIROS DO JOGADOR
+
+function drawBullets() {
+  for (let i = 0; i < ammunition.length; i++) {
+    ammunition[i].show();
+
+    ammunition[i].automove(4);
+  }
+}
+
+function removeBullets() {
+  for (let i = ammunition.length - 1; i >= 0; i--) {
+    if (ammunition[i].y < -5) {
+      ammunition.splice(i, 1);
+    }
+  }
+}
+
+// RECARGA DO JOGADOR
+
+function reloadWeapon() {
+  if (ammunitionCount === 0) {
+    if (millis() - lastShot >= reloadTime) {
+      ammunitionCount = maxAmmo;
+    }
+  }
+}
+
+// TIROS DO INIMIGO
+
+function badGuyShot(enemy) {
+  let b = new Bullet(
+    enemy.xNave + enemy.w / 2,
+    enemy.yNave + enemy.h,
+    0,
+    1,
+    'orange'
+  );
+
+  badguysBullets.push(b);
+
+  // Define o próximo tiro desse inimigo
+  enemy.nextShot = millis() + random(6000, 10000) * enemy.intervaloTiro;
+}
+
+function drawBadGuysBullets() {
+  for (let i = 0; i < badguysBullets.length; i++) {
+    badguysBullets[i].show();
+
+    badguysBullets[i].automove(4);
+  }
+}
+
+function removeBadGuysBullets() {
+  for (let i = badguysBullets.length - 1; i >= 0; i--) {
+    if (badguysBullets[i].y > height + 10) {
+      badguysBullets.splice(i, 1);
+    }
+  }
+}
+
+function collision() {
+  for (let i = ammunition.length - 1; i >= 0; i--) {
+    for (let j = enemies.length - 1; j >= 0; j--) {
+      let hit = collideRectCircle(
+        enemies[j].xNave,
+        enemies[j].yNave,
+        enemies[j].w,
+        enemies[j].h,
+        ammunition[i].x,
+        ammunition[i].y,
+        5
+      );
+
+      if (hit) {
+        // Diminui a vida do inimigo
+        enemies[j].vida--;
+
+        // Remove o tiro do jogador
+        ammunition.splice(i, 1);
+
+        // Remove o inimigo quando sua vida chegar a zero
+        if (enemies[j].vida <= 0) {
+          score += 100;
+          abates++;
+          enemies.splice(j, 1);
+        }
+
+        break;
+      }
+    }
+  }
+}
+
+function playerCollision() {
+  for (let i = badguysBullets.length - 1; i >= 0; i--) {
+    let hit = collideRectCircle(
+      player.xNave,
+      player.yNave,
+      20,
+      20,
+      badguysBullets[i].x,
+      badguysBullets[i].y,
+      5
+    );
+
+    if (hit) {
+      lives--;
+      score -= 400;
+      damageEffect = true;
+      damageEffectStart = millis();
+
+      badguysBullets.splice(i, 1);
+
+      if (lives <= 0) gameOver = true;
+    }
+  }
+}
+
+function drawDamageEffect() {
+  if (damageEffect) {
+    fill(255, 0, 0, 80);
+    rect(0, 0, width, height);
+
+    if (millis() - damageEffectStart >= 250) {
+      damageEffect = false;
+    }
+  }
+}
+
+function drawEnemies() {
+  for (let i = 0; i < enemies.length; i++) {
+    enemies[i].show();
+    enemies[i].automove(1, width);
+  }
+}
+
+function updateEnemyShooting() {
+  for (let i = 0; i < enemies.length; i++) {
+    if (millis() >= enemies[i].nextShot) {
+      badGuyShot(enemies[i]);
+    }
+  }
+}
