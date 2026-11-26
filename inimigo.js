@@ -1,5 +1,5 @@
 class Inimigo extends Nave {
-  constructor(x, y, cor, l, a, vida, velocidade, intervaloTiro, imagem) {
+  constructor(x, y, cor, l, a, vida, velocidade, intervaloTiro, imagem, escala = 1, direcao = 1) {
     super(x, y, cor);
 
     this.w = l;
@@ -9,54 +9,97 @@ class Inimigo extends Nave {
     this.velocidade = velocidade;
     this.intervaloTiro = intervaloTiro;
 
-    this.nextShot = millis() + random(1000, 7000) * intervaloTiro;
     this.imagem = imagem;
+    this.imgW = l * escala;
+    this.imgH = a * escala;
+    this.direcao = direcao;
+
+    this.nextShot = millis() + random(1000, 7000) * intervaloTiro;
   }
 
   show() {
-    image(this.imagem, this.xNave, this.yNave, this.w, this.h);
+    image(
+      this.imagem,
+      this.xNave - (this.imgW - this.w) / 2,
+      this.yNave - (this.imgH - this.h) / 2,
+      this.imgW,
+      this.imgH
+    );
   }
 
   automove(speed, limit) {
-    this.xNave += speed * this.velocidade;
+    this.xNave += speed * this.velocidade * this.direcao;
 
-    if (this.xNave > limit) {
-      this.xNave = -this.w;
+    if (this.direcao == 1 && this.xNave > limit) {
+        this.xNave = -this.w;
     }
-  }
+
+    if (this.direcao == -1 && this.xNave < -this.w) {
+        this.xNave = limit;
+    }
+}
 }
 
 // BIGY
 class Bigy extends Inimigo {
   constructor(x, y) {
-    super(x, y, 'pink', 80, 80, 2, 1, 1, imgBigy);
+    super(x, y, 'pink', 80, 80, 4, 1, 1, imgBigy, 1.5, 1);
   }
 }
 
 // SMOL
 class Smol extends Inimigo {
   constructor(x, y) {
-    super(x, y, 'purple', 20, 20, 1, 1, 1.5, imgSmol);
+    super(x, y, 'purple', 20, 20, 1, 1, 1.5, imgSmol, 2, -1);
   }
 }
 
 // TRESDA
 class Tresda extends Inimigo {
   constructor(x, y) {
-    super(x, y, 'white', 40, 40, 1, 1, 1, imgTresda);
+    super(x, y, 'white', 40, 40, 1, 1, 1, imgTresda, 1.5, 1);
   }
 }
 
 // RAY
 class Ray extends Inimigo {
   constructor(x, y) {
-    super(x, y, '#f97901', 40, 40, 1, 1, 0.5, imgRay);
+    super(x, y, '#f97901', 40, 40, 1, 1, 0.4, imgRay, 1.5, -1);
   }
 }
 
 // SPEED
 class Speed extends Inimigo {
   constructor(x, y) {
-    super(x, y, '#27ff0a', 40, 40, 1, 3, 1, imgSpeed);
+    super(x, y, '#27ff0a', 40, 40, 1, 3, 1, imgSpeed, 1.5, 1);
+  }
+}
+
+// TRACKER
+class Tracker extends Inimigo {
+  constructor(x, y) {
+    super(x, y, "red", 40, 40, 2, 0.23, 999999, imgTracker, 1.5);
+  }
+
+  automove() {
+    // Centro do Tracker
+    let centroX = this.xNave + this.w / 2;
+    let centroY = this.yNave + this.h / 2;
+
+    // Centro do jogador
+    let jogadorX = player.xNave + 10;
+    let jogadorY = player.yNave + 10;
+
+    // Direção até o jogador
+    let dx = jogadorX - centroX;
+    let dy = jogadorY - centroY;
+
+    let distancia = sqrt(dx * dx + dy * dy);
+
+    // Move lentamente na direção do jogador
+    if (distancia > 0) {
+      this.xNave += (dx / distancia) * this.velocidade;
+      this.yNave += (dy / distancia) * this.velocidade;
+    }
   }
 }
