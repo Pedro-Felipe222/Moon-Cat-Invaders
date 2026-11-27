@@ -7,6 +7,10 @@ var imgSpeed;
 var imgTracker;
 
 var somTiro;
+var derrota;
+var vitoria;
+var cura;
+var hit;
 
 var player;
 var enemies = [];
@@ -24,6 +28,7 @@ var reloadTime = 2000;
 
 var lives = 3;
 var gameOver = false;
+var venceu = false;
 
 var damageEffect = false;
 var damageEffectStart = 0;
@@ -49,6 +54,10 @@ async function setup() {
   imgTracker = await loadImage("assets/tracker.png");
 
   somTiro = await loadSound('assets/somtiro.mp3');
+  derrota = createAudio('assets/derrota.wav');
+  vitoria = createAudio('assets/vitória.wav');
+  cura = createAudio('assets/cura.wav')
+  golpeado = createAudio('assets/hit.wav')
 
   player = new Nave(300, 650, 'red');
 
@@ -131,7 +140,7 @@ function draw() {
   }
 
   tempo = int((millis() - tempoInicio) / 1000);
-  if (abates == 34) {
+  if (venceu) {
     fill(0, 0, 0, 150);
     rect(0, 0, width, height);
     fill('#0094f0');
@@ -193,8 +202,11 @@ function draw() {
     textSize(20);
     text('Recarregando...', 20, 67);
   }
+  if(abates >= 34){
+    venceu = true;
+    vitoria.play();
+  }
 }
-
 // CONTROLES DO JOGADOR
 
 function keyPressed() {
@@ -216,12 +228,14 @@ function keyPressed() {
       }
     }
   }
+  //reiniciar
   if (keyCode === 82) {
     setup();
     score = 0;
     ammunitionCount = 4;
     abates = 0;
     gameOver = false;
+    venceu = false;
     invulneravelAte = millis() + 1000
     lives = 3;
   }
@@ -353,6 +367,9 @@ function playerCollision() {
     );
     if (hit) {  
       if (millis() >= invulneravelAte) {
+        if(lives>1){
+          golpeado.play();
+        }
         lives--;
         score -= 400;
         damageEffect = true;
@@ -364,7 +381,10 @@ function playerCollision() {
 
       badguysBullets.splice(i, 1);
 
-      if (lives <= 0) gameOver = true;
+      if (lives <= 0){
+        gameOver = true;
+        derrota.play();
+      }
     }
   }
 }
@@ -415,13 +435,19 @@ function trackerCollision() {
 
         // Só recebe dano se não estiver invulnerável
         if (millis() >= invulneravelAte) {
+          if(lives>1){
+            golpeado.play();
+          }
           lives--;
           damageEffect = true;
           damageEffectStart = millis();
           invulneravelAte = millis() + 1000;
           enemies.splice(i, 1);
           abates++;
-          if (lives <= 0) gameOver = true;
+          if (lives <= 0){
+            gameOver = true;
+            derrota.play();
+          }
         }        
       }
     }
@@ -448,6 +474,9 @@ function orbCollision() {
       orbs[i].r * 2
     )) {
       lives++;
+      cura.play();
+      cura.elt.preservesPitch = false;
+      cura.speed(random(0.8, 1.2)); 
       orbs.splice(i, 1);
     }
   }
@@ -464,7 +493,7 @@ function tocarTiro() {
   let s = createAudio('assets/somtiroinimigo.mp3');
   s.elt.preservesPitch = false;
   s.speed(random(0.8, 1.5));
-  s.volume(0.4)
+  s.volume(0.3)
   s.play();
   
   // Remove o elemento da página assim que o som terminar

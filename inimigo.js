@@ -71,7 +71,7 @@ class Ray extends Inimigo {
 // SPEED
 class Speed extends Inimigo {
   constructor(x, y) {
-    super(x, y, '#27ff0a', 40, 40, 1, 3, 1, imgSpeed, 1.5, 1);
+    super(x, y, '#27ff0a', 40, 40, 1, 3, 1.5, imgSpeed, 1.5, 1);
   }
 }
 
