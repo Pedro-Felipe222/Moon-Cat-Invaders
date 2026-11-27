@@ -7,9 +7,11 @@ class Orb {
     }
   
     show() {
-      fill("#27ff0a");
-      noStroke();
-      circle(this.x, this.y, this.r * 2);
+      if (frameCount % 10 < 7) {
+        fill("#27ff0a");
+        noStroke();
+        circle(this.x, this.y, this.r * 2);
+      }
     }
   
     automove() {

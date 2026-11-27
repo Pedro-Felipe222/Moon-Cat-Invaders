@@ -6,6 +6,8 @@ var imgRay;
 var imgSpeed;
 var imgTracker;
 
+var somTiro;
+
 var player;
 var enemies = [];
 
@@ -30,6 +32,7 @@ var abates = 0;
 
 let tempo = 0;
 let tempoInicio = 0;
+var invulneravelAte = 0;
 
 // CARREGAMENTO E CONFIGURAÇÃO
 
@@ -45,6 +48,8 @@ async function setup() {
   imgSpeed = await loadImage('assets/speed.png');
   imgTracker = await loadImage("assets/tracker.png");
 
+  somTiro = await loadSound('assets/somtiro.mp3');
+
   player = new Nave(300, 650, 'red');
 
   enemies = [];
@@ -52,8 +57,10 @@ async function setup() {
   badguysBullets = [];
 
   // TRACKERS
+  y=-30
   for (let i = 0; i < 6; i++) {
-    enemies.push(new Tracker(10 + i * 95, -30));
+    enemies.push(new Tracker(10 + i * 95, y));
+    y = -30 + random(0, 20);
   }
 
   //BIGY
@@ -138,12 +145,15 @@ function draw() {
     text('Pontuação: ' + score, width / 2, height / 2 + 50);
     return;
   }
-
+  
   // Jogador
-  player.show();
+  if (millis() >= invulneravelAte || frameCount % 10 < 7) {
+    player.show();
+  }
 
   drawOrbs();
   orbCollision();
+  removeOrbs();
 
   // Inimigos
   drawEnemies();
@@ -188,8 +198,13 @@ function draw() {
 // CONTROLES DO JOGADOR
 
 function keyPressed() {
+  if (keyIsPressed) {
+    userStartAudio();
+  }
   if (keyCode === 32) {
     if (ammunitionCount > 0) {
+      somTiro.rate(random(0.9, 1.2));
+      somTiro.play();
       let b = new Bullet(player.xNave + 10, player.yNave, 0, -1, 'white');
 
       ammunition.push(b);
@@ -205,28 +220,21 @@ function keyPressed() {
     setup();
     score = 0;
     ammunitionCount = 4;
-    lives = 3;
     abates = 0;
     gameOver = false;
+    invulneravelAte = millis() + 1000
+    lives = 3;
   }
 }
 
 function gameControls() {
-  if (keyIsDown(RIGHT_ARROW) && player.xNave < 580) {
+  if ((keyIsDown(RIGHT_ARROW) || keyIsDown('d')) && player.xNave < 580) {
     player.xNave += 3;
   }
 
-  if (keyIsDown(LEFT_ARROW) && player.xNave > 0) {
+  if ((keyIsDown(LEFT_ARROW) || keyIsDown('a')) && player.xNave > 0) {
     player.xNave -= 3;
   }
-
-  /*
-  if (keyIsDown(68) && player.xNave < 580) {
-    player.xNave += 3;
-  }
-  if (keyIsDown(65) && player.xNave > 0) {
-    player.xNave -= 3;
-  }*/
 }
 
 // TIROS DO JOGADOR
@@ -260,6 +268,8 @@ function reloadWeapon() {
 // TIROS DO INIMIGO
 
 function badGuyShot(enemy) {
+  tocarTiro()
+  
   let b = new Bullet(
     enemy.xNave + enemy.w / 2,
     enemy.yNave + enemy.h,
@@ -312,7 +322,8 @@ function collision() {
 
         // Remove o inimigo quando sua vida chegar a zero
         if (enemies[j].vida <= 0) {
-          if (random() < 0.1) {
+          //chance orbe
+          if (random() < 0.08) {
             orbs.push(new Orb(
               enemies[j].xNave + enemies[j].w / 2,
               enemies[j].yNave + enemies[j].h / 2
@@ -340,12 +351,16 @@ function playerCollision() {
       badguysBullets[i].y,
       5
     );
+    if (hit) {  
+      if (millis() >= invulneravelAte) {
+        lives--;
+        score -= 400;
+        damageEffect = true;
+        damageEffectStart = millis();
 
-    if (hit) {
-      lives--;
-      score -= 400;
-      damageEffect = true;
-      damageEffectStart = millis();
+        // Ativa invencibilidade por 1 segundo
+        invulneravelAte = millis() + 1000;
+      }
 
       badguysBullets.splice(i, 1);
 
@@ -368,7 +383,7 @@ function drawDamageEffect() {
 function drawEnemies() {
   for (let i = 0; i < enemies.length; i++) {
     enemies[i].show();
-    enemies[i].automove(1, width+10);
+    enemies[i].automove(1, width);
   }
 }
 
@@ -398,21 +413,16 @@ function trackerCollision() {
         20
       )) {
 
-        // Diminui uma vida
-        lives--;
-
-        // Ativa efeito visual de dano
-        damageEffect = true;
-        damageEffectStart = millis();
-
-        // Remove o Tracker
-        enemies.splice(i, 1);
-        abates++
-
-        // Verifica se o jogo acabou
-        if (lives <= 0) {
-          gameOver = true;
-        }
+        // Só recebe dano se não estiver invulnerável
+        if (millis() >= invulneravelAte) {
+          lives--;
+          damageEffect = true;
+          damageEffectStart = millis();
+          invulneravelAte = millis() + 1000;
+          enemies.splice(i, 1);
+          abates++;
+          if (lives <= 0) gameOver = true;
+        }        
       }
     }
   }
@@ -437,14 +447,26 @@ function orbCollision() {
       orbs[i].y,
       orbs[i].r * 2
     )) {
-
-      // Recupera 1 HP, respeitando o máximo de 3
-      //if (lives < 3) {
       lives++;
-      //}
-
-      // Remove a orbe
       orbs.splice(i, 1);
     }
   }
+}
+
+function removeOrbs() {
+  for (let i = orbs.length - 1; i >= 0; i--) {
+    if (orbs[i].y > height + orbs[i].r) {
+      orbs.splice(i, 1);
+    }
+  }
+}
+function tocarTiro() {
+  let s = createAudio('assets/somtiroinimigo.mp3');
+  s.elt.preservesPitch = false;
+  s.speed(random(0.8, 1.5));
+  s.volume(0.4)
+  s.play();
+  
+  // Remove o elemento da página assim que o som terminar
+  s.onended(() => s.remove());
 }

@@ -30,11 +30,11 @@ class Inimigo extends Nave {
   automove(speed, limit) {
     this.xNave += speed * this.velocidade * this.direcao;
 
-    if (this.direcao == 1 && this.xNave > limit) {
+    if (this.direcao == 1 && this.xNave > limit + 10) {
         this.xNave = -this.w;
     }
 
-    if (this.direcao == -1 && this.xNave < -this.w) {
+    if (this.direcao == -1 && this.xNave < -this.w - 10) {
         this.xNave = limit;
     }
 }
