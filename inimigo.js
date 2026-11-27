@@ -64,7 +64,7 @@ class Tresda extends Inimigo {
 // RAY
 class Ray extends Inimigo {
   constructor(x, y) {
-    super(x, y, '#f97901', 40, 40, 1, 1, 0.4, imgRay, 1.5, -1);
+    super(x, y, 'red', 40, 40, 1, 0.5, 0.3, imgRay, 1.5, -1);
   }
 }
 
@@ -78,7 +78,7 @@ class Speed extends Inimigo {
 // TRACKER
 class Tracker extends Inimigo {
   constructor(x, y) {
-    super(x, y, "red", 40, 40, 2, 0.23, 999999, imgTracker, 1.5);
+    super(x, y, "#f97901", 40, 40, 2, 0.23, 999999, imgTracker, 1.5);
   }
 
   automove() {
