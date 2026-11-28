@@ -1,16 +1,21 @@
 class Orb {
-    constructor(x, y) {
+    constructor(x, y, imagem) {
       this.x = x;
       this.y = y;
-      this.r = 7;
+      this.r = 11;
       this.speed = 1.5;
+      this.imagem = imagem;
     }
   
     show() {
       if (frameCount % 10 < 7) {
-        fill("#27ff0a");
-        noStroke();
-        circle(this.x, this.y, this.r * 2);
+        image(
+          this.imagem,
+          this.x - this.r,
+          this.y - this.r,
+          this.r * 2,
+          this.r * 2
+        );
       }
     }
   

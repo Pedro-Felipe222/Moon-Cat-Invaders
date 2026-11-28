@@ -5,6 +5,10 @@ var imgTresda;
 var imgRay;
 var imgSpeed;
 var imgTracker;
+var bala;
+var balaInimiga;
+var jogador;
+var powerUp;
 
 var somTiro;
 var derrota;
@@ -52,6 +56,10 @@ async function setup() {
   imgRay = await loadImage('assets/ray.png');
   imgSpeed = await loadImage('assets/speed.png');
   imgTracker = await loadImage("assets/tracker.png");
+  bala = await loadImage("assets/bala.png");
+  balaInimiga = await loadImage("assets/balainimiga.png");
+  jogador = await loadImage("assets/jogador.png");
+  powerUp = await loadImage("assets/powerup.png");
 
   somTiro = await loadSound('assets/somtiro.mp3');
   derrota = createAudio('assets/derrota.wav');
@@ -59,7 +67,7 @@ async function setup() {
   cura = createAudio('assets/cura.wav')
   golpeado = createAudio('assets/hit.wav')
 
-  player = new Nave(300, 650, 'red');
+  player = new Nave(300, 650, 'red', jogador);
 
   enemies = [];
   ammunition = [];
@@ -160,13 +168,13 @@ function draw() {
     player.show();
   }
 
-  drawOrbs();
-  orbCollision();
-  removeOrbs();
-
   // Inimigos
   drawEnemies();
   updateEnemyShooting();
+
+  drawOrbs();
+  orbCollision();
+  removeOrbs();
 
   // Controles
   gameControls();
@@ -217,7 +225,16 @@ function keyPressed() {
     if (ammunitionCount > 0) {
       somTiro.rate(random(0.9, 1.2));
       somTiro.play();
-      let b = new Bullet(player.xNave + 10, player.yNave, 0, -1, 'white');
+      let b = new Bullet(
+        player.xNave + 10,
+        player.yNave,
+        0,
+        -1,
+        'white',
+        bala,
+        12,
+        20
+      );
 
       ammunition.push(b);
 
@@ -289,7 +306,10 @@ function badGuyShot(enemy) {
     enemy.yNave + enemy.h,
     0,
     1,
-    'orange'
+    'orange',
+    balaInimiga,
+    16,
+    16
   );
 
   badguysBullets.push(b);
@@ -340,7 +360,8 @@ function collision() {
           if (random() < 0.08) {
             orbs.push(new Orb(
               enemies[j].xNave + enemies[j].w / 2,
-              enemies[j].yNave + enemies[j].h / 2
+              enemies[j].yNave + enemies[j].h / 2,
+              powerUp
             ));
           }
           score += 100;
