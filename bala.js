@@ -1,5 +1,5 @@
 class Bullet {
-  constructor(x, y, dx, dy, cor, imagem = null, w = 12, h = 20) {
+  constructor(x, y, dx, dy, cor, imagem = null, w = 16, h = 16) {
     this.x = x;
     this.y = y;
     this.dx = dx;

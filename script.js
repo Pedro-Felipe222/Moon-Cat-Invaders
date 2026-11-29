@@ -232,8 +232,8 @@ function keyPressed() {
         -1,
         'white',
         bala,
-        12,
-        20
+        16,
+        16
       );
 
       ammunition.push(b);
@@ -248,6 +248,7 @@ function keyPressed() {
   //reiniciar
   if (keyCode === 82) {
     setup();
+    orbs = []
     score = 0;
     ammunitionCount = 4;
     abates = 0;
@@ -259,11 +260,11 @@ function keyPressed() {
 }
 
 function gameControls() {
-  if ((keyIsDown(RIGHT_ARROW) || keyIsDown('d')) && player.xNave < 580) {
+  if ((keyIsDown(RIGHT_ARROW) || keyIsDown('d') || keyIsDown('D')) && player.xNave < 580) {
     player.xNave += 3;
   }
 
-  if ((keyIsDown(LEFT_ARROW) || keyIsDown('a')) && player.xNave > 0) {
+  if ((keyIsDown(LEFT_ARROW) || keyIsDown('a') || keyIsDown('A')) && player.xNave > 0) {
     player.xNave -= 3;
   }
 }
@@ -497,7 +498,7 @@ function orbCollision() {
       lives++;
       cura.play();
       cura.elt.preservesPitch = false;
-      cura.speed(random(0.8, 1.2)); 
+      cura.speed(random(0.7, 1.2)); 
       orbs.splice(i, 1);
     }
   }
