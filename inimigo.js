@@ -1,6 +1,6 @@
 class Inimigo extends Nave {
   constructor(x, y, cor, l, a, vida, velocidade, intervaloTiro, imagem, escala = 1, direcao = 1) {
-    super(x, y, cor);
+    super(x, y, cor, imagem);
 
     this.w = l;
     this.h = a;
@@ -8,8 +8,7 @@ class Inimigo extends Nave {
     this.vida = vida;
     this.velocidade = velocidade;
     this.intervaloTiro = intervaloTiro;
-
-    this.imagem = imagem;
+    
     this.imgW = l * escala;
     this.imgH = a * escala;
     this.direcao = direcao;
