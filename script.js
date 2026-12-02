@@ -51,7 +51,6 @@ let jogoCarregado = false;
 // CARREGAMENTO E CONFIGURAÇÃO
 
 async function setup() {
-  tempoInicio = millis();
   createCanvas(600, 700);
 
   fundoTela = await loadImage('assets/back.jpg');
@@ -77,6 +76,11 @@ async function setup() {
 
   player = new Nave(300, 650, 'red', jogador);
 
+  jogoCarregado = true;
+}
+
+function criarLevel(){
+  tempoInicio = millis()
   enemies = [];
   shot = [];
   badguysBullets = [];
@@ -132,9 +136,7 @@ async function setup() {
     x += random(75, 130);
     y = 90 + random(0, 20);
   }
-  jogoCarregado = true;
 }
-
 // DESENHO DO JOGO
 
 function draw() {
@@ -230,18 +232,25 @@ function draw() {
     textSize(15);
     textAlign(RIGHT);
     text(tempo + ' ◷', 580, 32);
+    /*
+    text(enemies.length, 580, 100);
+    text(orbs.length, 580, 120);
+    text(melhoria.length, 580, 140);
+    text(badguysBullets.length, 580, 160);
+    text(shot.length, 580, 180);
+    */
     text(score + ' ✦︎', 580, 62);
     textAlign(LEFT);
     textSize(30);
     text('❤︎'.repeat(lives), 20, 42);
     textSize(66);
     if (ammunitionCount > 0) {
-      text('⁍'.repeat(ammunitionCount), 20, 82);
+      text('⁍'.repeat(ammunitionCount), 20, 72);
     } else {
       textSize(12);
-      text('Recarregando...', 20, 63);
+      text('Recarregando...', 20, 68);
     }
-    if(jogoCarregado && enemies.length === 0 && !venceu){
+    if(enemies.length === 0 && !venceu){
       venceu = true;
       vitoria.play();
     }
@@ -255,7 +264,7 @@ function keyPressed() {
     userStartAudio();
   }
   if (keyCode === 32 && tela == "menu") {
-    setup()
+    criarLevel()
     tempo = int((millis() - tempoInicio) / 1000);
     tela = "jogo";
   }
@@ -289,7 +298,7 @@ function keyPressed() {
     venceu = false;
     gameOver = false;
     jogoCarregado = false;
-    setup();
+    criarLevel();
     melhoria = []
     orbs = []
     score = 0;
