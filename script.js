@@ -9,6 +9,7 @@ var bala;
 var balaInimiga;
 var jogador;
 var powerUp;
+var imgMelhoria;
 
 var somTiro;
 var derrota;
@@ -64,12 +65,15 @@ async function setup() {
   balaInimiga = await loadImage("assets/balainimiga.png");
   jogador = await loadImage("assets/jogador.png");
   powerUp = await loadImage("assets/powerup.png");
+  imgMelhoria = await loadImage("assets/melhoria.png")
 
   somTiro = await loadSound('assets/somtiro.mp3');
   derrota = createAudio('assets/derrota.wav');
   vitoria = createAudio('assets/vitória.wav');
   cura = createAudio('assets/cura.wav')
   golpeado = createAudio('assets/hit.wav')
+
+  fonte = await loadFont("assets/Daydream.otf");
 
   player = new Nave(300, 650, 'red', jogador);
 
@@ -136,18 +140,19 @@ async function setup() {
 function draw() {
   background(fundoTela);
 
+  textFont(fonte)
   if (gameOver) {
     fill(255, 0, 0, 80);
     rect(0, 0, width, height);
     fill('red');
-    textSize(50);
+    textSize(25);
     textAlign(CENTER, CENTER);
 
     text('GAME OVER', width / 2, height / 2);
 
-    textSize(20);
+    textSize(13);
     fill('white');
-    text('Aperte R para recomeçar', width / 2, height / 2 + 50);
+    text('Aperte "R" para recomecar', width / 2, height / 2 + 50);
 
     return;
   }
@@ -157,14 +162,14 @@ function draw() {
     fill(0, 0, 0, 150);
     rect(0, 0, width, height);
     fill('#0094f0');
-    textSize(50);
+    textSize(25);
     textAlign(CENTER, CENTER);
 
-    text('Você venceu', width / 2, height / 2);
+    text('Voce venceu', width / 2, height / 2);
 
-    textSize(20);
+    textSize(13);
     fill('white');
-    text('Pontuação: ' + score, width / 2, height / 2 + 50);
+    text('Pontuacao: ' + score, width / 2, height / 2 + 50);
     return;
   }
   
@@ -172,14 +177,14 @@ function draw() {
     fill(0, 0, 0, 150);
     rect(0, 0, width, height);
     fill('purple');
-    textSize(50);
+    textSize(25);
     textAlign(CENTER, CENTER);
 
     text('Moon-Cat Invaders', width / 2, height / 2);
 
-    textSize(20);
+    textSize(13);
     fill('white');
-    text('Aperte espaço para jogar', width / 2, height / 2 + 300);
+    text('Aperte espaco para jogar', width / 2, height / 2 + 300);
     return;
   }
   
@@ -222,19 +227,19 @@ function draw() {
     removeBadGuysBullets();
 
     fill('white');
-    textSize(30);
+    textSize(15);
     textAlign(RIGHT);
-    text(tempo + ' ◷', 580, 42);
-    text(score + ' ✦︎', 580, 72);
+    text(tempo + ' ◷', 580, 32);
+    text(score + ' ✦︎', 580, 62);
     textAlign(LEFT);
-
+    textSize(30);
     text('❤︎'.repeat(lives), 20, 42);
     textSize(66);
     if (ammunitionCount > 0) {
       text('⁍'.repeat(ammunitionCount), 20, 82);
     } else {
-      textSize(20);
-      text('Recarregando...', 20, 67);
+      textSize(12);
+      text('Recarregando...', 20, 63);
     }
     if(jogoCarregado && enemies.length === 0 && !venceu){
       venceu = true;
@@ -407,7 +412,7 @@ function collision() {
             melhoria.push(new Melhoria(
               enemies[j].xNave + enemies[j].w / 2,
               enemies[j].yNave + enemies[j].h / 2,
-              powerUp //mudar
+              imgMelhoria
             ));
           }
           score += 100;
